@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Latihan Soal Kimia Kelas 11</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --light:#e6eef6;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#071029 0%, #082034 100%); color:var(--light); min-height:100vh;
+      padding:20px;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .container{max-width:900px;margin:0 auto}
+    header{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    header .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;color:#022;box-shadow:0 6px 18px rgba(6,182,212,.12)}
+    h1{font-size:1.25rem;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:.95rem}
+    .card{background:rgba(255,255,255,0.03);padding:16px;border-radius:12px;box-shadow:0 6px 24px rgba(2,6,23,.6);margin-bottom:14px}
+    .question{padding:12px;border-radius:10px;margin-bottom:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);}
+    .q-text{font-weight:600}
+    .options{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+    .opt{padding:10px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;display:flex;align-items:center;gap:10px}
+    .opt:hover{transform:translateY(-2px)}
+    .opt.selected{outline:2px solid rgba(6,182,212,.18);background:linear-gradient(90deg, rgba(6,182,212,0.06), rgba(124,58,237,0.03))}
+    .opt.correct{border-color:rgba(34,197,94,.6);background:linear-gradient(90deg, rgba(34,197,94,0.06), transparent)}
+    .opt.wrong{border-color:rgba(239,68,68,.55);background:linear-gradient(90deg, rgba(239,68,68,0.04), transparent)}
+    .meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+    .btn{background:var(--accent);color:#022;border:none;padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--light)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .score{font-weight:800;color:var(--light)}
+    .small{font-size:.9rem;color:var(--muted)}
+    footer{margin-top:18px;color:var(--muted);font-size:.85rem;text-align:center}
+    @media(min-width:720px){
+      .options{grid-template-columns:1fr 1fr}
+    }
+    /* hint/answer area */
+    .explain{margin-top:10px;padding:10px;border-radius:8px;background:rgba(0,0,0,0.2);color:var(--light);display:none}
+    .explain show{display:block}
+    .topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+    .progressbar{height:10px;background:rgba(255,255,255,0.03);border-radius:8px;overflow:hidden;flex:1;margin-left:8px}
+    .progressbar > span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#7c3aed);width:0%}
+    .note{font-size:.85rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">K</div>
+      <div>
+        <h1>Latihan Soal Kimia — Kelas 11</h1>
+        <p class="lead">Soal pilihan ganda + pembahasan singkat. Cocok di HP & laptop. Ketuk jawaban untuk memberi nilai.</p>
+      </div>
+    </header>
+
+    <div class="card" id="app">
+      <div class="topbar">
+        <div style="display:flex;flex-direction:column">
+          <div class="small">Sesi: <strong id="sessionName">Ujian Kimia 11</strong></div>
+          <div class="note">Jumlah soal: <span id="totalQ">0</span> · Terjawab: <span id="answeredCount">0</span></div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="score">Skor: <span id="score">0</span>/<span id="maxScore">0</span></div>
+          <div class="progressbar" title="Progress">
+            <span id="progress" style="width:0%"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="questions"></div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn secondary" id="resetBtn" title="Kosongkan jawaban">Ulangi</button>
+        <button class="btn" id="showAnswersBtn">Tampilkan Pembahasan</button>
+      </div>
+    </div>
+
+    <footer>
+      <div class="small">Diedit: tambahkan soal sendiri di bagian data `questionsData` pada file HTML ini.</div>
+    </footer>
+  </div>
+
+<script>
+/*
+  Data soal: edit/ubah di sini. Struktur:
+  {id, q, choices: [ {id:'A', text:''}, ... ], answer: 'A', explain: '...' , points:1}
+*/
+const questionsData = [
+  {
+    id:1,
+    q: 'Sebuah senyawa memiliki rumus empiris CH2O dan massa molarnya 180 g/mol. Berapakah rumus molekul sebenarnya?',
+    choices:[
+      {id:'A', text:'C6H12O6'},
+      {id:'B', text:'C2H4O2'},
+      {id:'C', text:'C3H6O3'},
+      {id:'D', text:'C4H8O4'}
+    ],
+    answer:'A',
+    ex
